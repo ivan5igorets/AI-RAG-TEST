@@ -1,4 +1,5 @@
-import { Injectable } from "@nestjs/common";
+import { ForbiddenException, Injectable } from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
 import { calendar_v3, google } from "googleapis";
 import { GoogleOAuthService } from "../auth/google-oauth.service";
 
@@ -27,14 +28,37 @@ export interface CalendarEvent {
 
 @Injectable()
 export class CalendarService {
-  constructor(private readonly googleOAuthService: GoogleOAuthService) {}
+  constructor(
+    private readonly googleOAuthService: GoogleOAuthService,
+    private readonly configService: ConfigService,
+  ) {}
 
   private async getCalendarClient(): Promise<calendar_v3.Calendar> {
     const auth = await this.googleOAuthService.getAuthorizedClient();
     return google.calendar({ version: "v3", auth });
   }
 
+  /**
+   * Temporary safety guard: while CALENDAR_SAFE_DATE is set, write operations
+   * (create/delete) are refused for any event whose date doesn't match it,
+   * so testing against a real personal calendar can't touch other events.
+   */
+  private assertDateAllowed(dateTimeIso: string): void {
+    const safeDate = this.configService.get<string>("CALENDAR_SAFE_DATE");
+    if (!safeDate) return;
+
+    const eventDate = dateTimeIso.slice(0, 10);
+    if (eventDate !== safeDate) {
+      throw new ForbiddenException(
+        `Calendar write operations are currently restricted to ${safeDate} for safety testing. Refused event dated ${eventDate}.`,
+      );
+    }
+  }
+
   async createEvent(input: CreateEventInput): Promise<CalendarEvent> {
+    this.assertDateAllowed(input.startDateTime);
+    this.assertDateAllowed(input.endDateTime);
+
     const calendar = await this.getCalendarClient();
     const { data } = await calendar.events.insert({
       calendarId: "primary",
@@ -63,6 +87,11 @@ export class CalendarService {
 
   async deleteEvent(eventId: string): Promise<void> {
     const calendar = await this.getCalendarClient();
+
+    const { data: existing } = await calendar.events.get({ calendarId: "primary", eventId });
+    const existingDate = existing.start?.dateTime ?? existing.start?.date;
+    if (existingDate) this.assertDateAllowed(existingDate);
+
     await calendar.events.delete({ calendarId: "primary", eventId });
   }
 

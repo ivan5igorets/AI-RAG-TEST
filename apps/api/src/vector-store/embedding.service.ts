@@ -1,8 +1,9 @@
 import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import { createGoogleGenerativeAI, GoogleGenerativeAIEmbeddingProviderOptions } from "@ai-sdk/google";
+import type { GoogleGenerativeAIEmbeddingProviderOptions } from "@ai-sdk/google";
 import { embed, embedMany } from "ai";
 import type { EmbeddingModel } from "ai";
+import { createGoogleProvider } from "../common/google-provider";
 
 // gemini-embedding-001 is the current Gemini embedding model (successor to the
 // retired text-embedding-004); outputDimensionality is pinned to 768 to match
@@ -18,10 +19,7 @@ export class EmbeddingService {
   };
 
   constructor(configService: ConfigService) {
-    const google = createGoogleGenerativeAI({
-      apiKey: configService.getOrThrow<string>("GOOGLE_GENERATIVE_AI_API_KEY"),
-    });
-    this.model = google.embedding(EMBEDDING_MODEL_ID);
+    this.model = createGoogleProvider(configService).embedding(EMBEDDING_MODEL_ID);
   }
 
   async embedText(text: string): Promise<number[]> {

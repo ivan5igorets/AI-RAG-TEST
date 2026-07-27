@@ -11,6 +11,10 @@ export const envSchema = z.object({
   JWT_SECRET: z.string().min(1),
   TOKEN_ENCRYPTION_KEY: z.string().min(1),
   WEB_APP_URL: z.string().default("http://localhost:3000"),
+  // Temporary safety guard while testing Calendar write operations against a
+  // real personal calendar: when set (YYYY-MM-DD), createEvent/deleteEvent
+  // refuse to touch any event whose date doesn't match. Unset to lift it.
+  CALENDAR_SAFE_DATE: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
 });
 
 export type EnvConfig = z.infer<typeof envSchema>;

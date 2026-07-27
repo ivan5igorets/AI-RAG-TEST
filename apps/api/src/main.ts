@@ -8,7 +8,10 @@ async function bootstrap() {
   const configService = app.get(ConfigService);
 
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
-  app.enableCors({ origin: configService.getOrThrow<string>('WEB_APP_URL') });
+  app.enableCors({
+    origin: configService.getOrThrow<string>('WEB_APP_URL'),
+    exposedHeaders: ['X-Chat-Id'],
+  });
 
   const port = configService.getOrThrow<number>('PORT');
   await app.listen(port);

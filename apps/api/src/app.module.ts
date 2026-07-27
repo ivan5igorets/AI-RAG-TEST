@@ -7,6 +7,7 @@ import { DrizzleModule } from './database/drizzle.module';
 import { RagModule } from './rag/rag.module';
 import { AuthModule } from './auth/auth.module';
 import { CalendarModule } from './calendar/calendar.module';
+import { ChatModule } from './chat/chat.module';
 
 @Module({
   imports: [
@@ -18,6 +19,7 @@ import { CalendarModule } from './calendar/calendar.module';
     RagModule,
     AuthModule,
     CalendarModule,
+    ChatModule,
   ],
   controllers: [AppController],
   providers: [AppService],
