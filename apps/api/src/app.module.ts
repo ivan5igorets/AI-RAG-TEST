@@ -4,6 +4,7 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { validateEnv } from './config/env.validation';
 import { DrizzleModule } from './database/drizzle.module';
+import { RagModule } from './rag/rag.module';
 
 @Module({
   imports: [
@@ -12,6 +13,7 @@ import { DrizzleModule } from './database/drizzle.module';
       validate: validateEnv,
     }),
     DrizzleModule,
+    RagModule,
   ],
   controllers: [AppController],
   providers: [AppService],
