@@ -7,5 +7,10 @@
     "dev:web": "pnpm --filter web dev",
     "db:generate": "pnpm --filter api db:generate",
     "db:migrate": "pnpm --filter api db:migrate"
+  },
+  "pnpm": {
+    "overrides": {
+      "google-auth-library": "10.9.1"
+    }
   }
 }
